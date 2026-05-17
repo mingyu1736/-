@@ -15,8 +15,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 24px;
+    padding-top: 48px;
     user-select: none;
   }
 
@@ -35,11 +36,13 @@
   .timer-bar-fill.warning { background: #c0392b; }
 
   h1 {
-    font-size: 64px;
+    font-size: clamp(28px, 10vw, 64px);
     font-weight: 300;
-    letter-spacing: 12px;
+    letter-spacing: clamp(4px, 2vw, 12px);
     color: #2c2c2c;
-    margin-bottom: 48px;
+    margin-bottom: 36px;
+    white-space: nowrap;
+    text-align: center;
   }
 
   .food-grid {
@@ -52,7 +55,7 @@
 
   .food-btn {
     padding: 18px 0;
-    font-size: 20px;
+    font-size: clamp(16px, 4.5vw, 20px);
     font-family: inherit;
     background: #fff;
     border: 1px solid #e0e0e0;
@@ -71,12 +74,155 @@
   .food-btn:active { transform: translateY(0); }
 
   .result-area {
-    margin-top: 32px;
+    margin-top: 24px;
     font-size: 18px;
     color: #888;
     min-height: 28px;
     letter-spacing: 2px;
+    text-align: center;
   }
+
+  /* action bar */
+  .action-bar {
+    margin-top: 32px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .action-btn {
+    padding: 10px 24px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .action-btn:hover { border-color: #aaa; color: #333; }
+
+  /* panel */
+  .panel {
+    margin-top: 20px;
+    max-width: 420px;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    padding: 20px;
+    display: none;
+    animation: fadeIn 0.2s;
+  }
+  .panel.show { display: block; }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .panel-title { font-size: 17px; color: #2c2c2c; letter-spacing: 2px; }
+  .panel-close {
+    background: none; border: none; font-size: 20px;
+    cursor: pointer; color: #aaa; padding: 0 4px;
+  }
+  .panel-close:hover { color: #333; }
+
+  .history-list { max-height: 260px; overflow-y: auto; }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f2f2f2;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item .food-name { color: #2c2c2c; font-weight: 500; }
+  .history-item .meta { color: #aaa; font-size: 13px; }
+  .history-empty { text-align: center; color: #bbb; padding: 20px 0; letter-spacing: 1px; }
+
+  .clear-btn {
+    margin-top: 12px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 14px;
+    cursor: pointer;
+    color: #bbb;
+    letter-spacing: 1px;
+  }
+  .clear-btn:hover { color: #c0392b; border-color: #c0392b; }
+
+  /* share section */
+  .share-url-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .share-url-input {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    color: #666;
+    background: #fafaf8;
+    word-break: break-all;
+  }
+  .copy-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #2c2c2c;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { background: #444; }
+  .copy-btn.copied { background: #4caf50; }
+
+  .shared-selection {
+    padding: 8px 0;
+    border-bottom: 1px solid #f2f2f2;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    letter-spacing: 1px;
+  }
+  .shared-selection:last-child { border-bottom: none; }
+
+  .visitor-name-badge {
+    background: #f0ece1;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #888;
+  }
+
+  /* name prompt */
+  .name-input {
+    padding: 10px 16px;
+    font-size: 17px;
+    font-family: inherit;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+  .name-input:focus { outline: none; border-color: #888; }
 
   /* overlay */
   .overlay {
@@ -126,24 +272,26 @@
   .dialog-btn.primary:hover { background: #444; border-color: #444; }
 
   /* wheel */
+  .wheel-dialog { max-width: 420px; }
+
   .wheel-container {
     position: relative;
-    width: 340px;
-    height: 340px;
-    margin: 0 auto 24px;
+    width: min(280px, 65vw);
+    height: min(280px, 65vw);
+    margin: 0 auto 20px;
   }
   canvas { display: block; width: 100%; height: 100%; }
 
   .wheel-pointer {
     position: absolute;
-    top: -14px;
+    top: -12px;
     left: 50%;
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 14px solid transparent;
-    border-right: 14px solid transparent;
-    border-top: 28px solid #2c2c2c;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 24px solid #2c2c2c;
     z-index: 10;
     filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
   }
@@ -172,6 +320,22 @@
     letter-spacing: 4px;
     min-height: 30px;
   }
+
+  /* mobile tweaks */
+  @media (max-width: 480px) {
+    body { padding: 16px; padding-top: 36px; }
+    h1 { margin-bottom: 24px; }
+    .food-grid { gap: 10px; }
+    .food-btn { padding: 16px 0; }
+    .dialog { padding: 28px 18px; }
+    .dialog p { font-size: 18px; margin-bottom: 20px; }
+    .dialog-btns { gap: 12px; }
+    .dialog-btn { padding: 8px 28px; font-size: 16px; }
+    .wheel-container {
+      width: min(220px, 55vw);
+      height: min(220px, 55vw);
+    }
+  }
 </style>
 </head>
 <body>
@@ -180,26 +344,97 @@
 
 <h1>今天吃什么</h1>
 
-<div class="food-grid" id="foodGrid">
-  <!-- filled by JS -->
-</div>
+<div class="food-grid" id="foodGrid"><!-- filled by JS --></div>
 <div class="result-area" id="resultArea"></div>
 
+<div class="action-bar">
+  <button class="action-btn" id="btnHistory">📋 历史记录</button>
+  <button class="action-btn" id="btnShare">🔗 分享</button>
+</div>
+
+<div class="panel" id="panel">
+  <div class="panel-header">
+    <span class="panel-title" id="panelTitle"></span>
+    <button class="panel-close" id="panelClose">&times;</button>
+  </div>
+  <div id="panelContent"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js">
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js">
+</script>
+
 <script>
+// ==================== 配置 ====================
 const FOODS = ['韩乡居', '饺子', '添饭', '粿条', '麻辣烫', '兰州拉面', '麦当劳', '其他'];
 const COLORS = ['#f4ece1','#e8e0d5','#dce3e2','#f0e5d8','#e5ded3','#ede8dc','#e2ddd4','#f2ebe0'];
+const DURATION = 10; // 倒计时秒数
 
-// ---------- food buttons ----------
+// ==================== 计时器 ====================
+const timerFill = document.getElementById('timerFill');
+let timerStart = Date.now();
+let timerId = null;
+let timerActive = true;
+
+function resetTimer() {
+  timerStart = Date.now();
+  timerActive = true;
+  timerFill.classList.remove('warning');
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(tick, 300);
+  tick();
+}
+
+function tick() {
+  const elapsed = (Date.now() - timerStart) / 1000;
+  const pct = Math.min(elapsed / DURATION * 100, 100);
+  timerFill.style.width = pct + '%';
+  if (elapsed >= DURATION * 0.7) timerFill.classList.add('warning');
+  if (elapsed >= DURATION) {
+    clearInterval(timerId);
+    timerActive = false;
+    showDialog();
+  }
+}
+
+function showDialog() {
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="dialog">
+      <p>是否进行随机选择？</p>
+      <div class="dialog-btns">
+        <button class="dialog-btn" id="btnNo">否</button>
+        <button class="dialog-btn primary" id="btnYes">是</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#btnNo').addEventListener('click', () => {
+    overlay.remove();
+    resetTimer();
+  });
+  overlay.querySelector('#btnYes').addEventListener('click', () => {
+    overlay.remove();
+    showWheel();
+  });
+}
+
+// ==================== 食物按钮 & 选择记录 ====================
 const grid = document.getElementById('foodGrid');
 const resultArea = document.getElementById('resultArea');
+let visitorName = localStorage.getItem('wnm_name') || '';
 
 FOODS.forEach((f, i) => {
   const btn = document.createElement('button');
   btn.className = 'food-btn';
   btn.textContent = f;
-  btn.addEventListener('click', () => {
-    showLetsGo(f);
-  });
+  btn.addEventListener('click', () => showLetsGo(f));
   grid.appendChild(btn);
 });
 
@@ -227,67 +462,12 @@ function showLetsGo(food) {
   overlay.querySelector('#btnOk').addEventListener('click', () => {
     overlay.remove();
     resultArea.textContent = '今天吃：' + food + ' 🍽️';
+    recordSelection(food, 'click');
     resetTimer();
   });
 }
 
-// ---------- 1-minute timer ----------
-const timerFill = document.getElementById('timerFill');
-const DURATION = 30;
-let timerStart = Date.now();
-let timerId = null;
-let timerActive = true;
-
-function resetTimer() {
-  timerStart = Date.now();
-  timerActive = true;
-  timerFill.classList.remove('warning');
-  if (timerId) clearInterval(timerId);
-  timerId = setInterval(tick, 300);
-  tick();
-}
-
-function tick() {
-  const elapsed = (Date.now() - timerStart) / 1000;
-  const pct = Math.min(elapsed / DURATION * 100, 100);
-  timerFill.style.width = pct + '%';
-  if (elapsed >= 20) timerFill.classList.add('warning');
-  if (elapsed >= DURATION) {
-    clearInterval(timerId);
-    timerActive = false;
-    showDialog();
-  }
-}
-
-function showDialog() {
-  // remove existing overlay
-  document.querySelectorAll('.overlay').forEach(o => o.remove());
-
-  const overlay = document.createElement('div');
-  overlay.className = 'overlay';
-  overlay.innerHTML = `
-    <div class="dialog">
-      <p>是否进行随机选择？</p>
-      <div class="dialog-btns">
-        <button class="dialog-btn" id="btnNo">否</button>
-        <button class="dialog-btn primary" id="btnYes">是</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-
-  overlay.querySelector('#btnNo').addEventListener('click', () => {
-    overlay.remove();
-    resetTimer();
-  });
-
-  overlay.querySelector('#btnYes').addEventListener('click', () => {
-    overlay.remove();
-    showWheel();
-  });
-}
-
-// ---------- spinning wheel ----------
+// ==================== 转盘 ====================
 function showWheel() {
   timerActive = false;
   if (timerId) clearInterval(timerId);
@@ -300,11 +480,11 @@ function showWheel() {
   const overlay = document.createElement('div');
   overlay.className = 'overlay';
   overlay.innerHTML = `
-    <div class="dialog" style="max-width:420px;">
-      <p style="margin-bottom:20px;">🎯 转起来！</p>
-      <div class="wheel-container">
+    <div class="dialog wheel-dialog">
+      <p style="margin-bottom:16px;">🎯 转起来！</p>
+      <div class="wheel-container" id="wheelContainer">
         <div class="wheel-pointer"></div>
-        <canvas id="wheelCanvas" width="680" height="680"></canvas>
+        <canvas id="wheelCanvas"></canvas>
       </div>
       <button class="spin-btn" id="spinBtn">▶</button>
       <div class="wheel-result" id="wheelResult"></div>
@@ -312,6 +492,7 @@ function showWheel() {
   `;
   document.body.appendChild(overlay);
 
+  const container = overlay.querySelector('#wheelContainer');
   const canvas = overlay.querySelector('#wheelCanvas');
   const spinBtn = overlay.querySelector('#spinBtn');
   const wheelResult = overlay.querySelector('#wheelResult');
@@ -322,15 +503,27 @@ function showWheel() {
   let currentAngle = 0;
   let spinning = false;
 
+  // responsive canvas size
+  function updateCanvasSize() {
+    const size = container.clientWidth;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+    return { size, dpr };
+  }
+
   function drawWheel(rotation) {
-    const cx = 340, cy = 340, r = 320;
-    ctx.clearRect(0, 0, 680, 680);
+    const { size, dpr } = updateCanvasSize();
+    const cx = size / 2, cy = size / 2, r = size / 2 - 4;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
 
     for (let i = 0; i < N; i++) {
       const start = rotation + i * arc - Math.PI / 2;
       const end = start + arc;
 
-      // sector
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, start, end);
@@ -346,16 +539,17 @@ function showWheel() {
       ctx.translate(cx, cy);
       ctx.rotate(start + arc / 2);
       ctx.fillStyle = '#555';
-      ctx.font = '24px "Microsoft YaHei","PingFang SC",sans-serif';
+      const fontSize = Math.max(12, size * 0.07);
+      ctx.font = fontSize + 'px "Microsoft YaHei","PingFang SC",sans-serif';
       ctx.textAlign = 'center';
       const textR = r * 0.62;
-      ctx.fillText(FOODS[i], textR, 9);
+      ctx.fillText(FOODS[i], textR, fontSize * 0.35);
       ctx.restore();
     }
 
     // center circle
     ctx.beginPath();
-    ctx.arc(cx, cy, 28, 0, 2 * Math.PI);
+    ctx.arc(cx, cy, size * 0.08, 0, 2 * Math.PI);
     ctx.fillStyle = '#fff';
     ctx.fill();
     ctx.strokeStyle = '#ddd';
@@ -364,6 +558,7 @@ function showWheel() {
   }
 
   drawWheel(currentAngle);
+  window.addEventListener('resize', () => drawWheel(currentAngle));
 
   spinBtn.addEventListener('click', () => {
     if (spinning) return;
@@ -371,7 +566,6 @@ function showWheel() {
     spinBtn.disabled = true;
     wheelResult.textContent = '';
 
-    // random spin: 5-8 full rotations + random offset
     const extraSpins = 5 + Math.random() * 3;
     const targetAngle = currentAngle + extraSpins * 2 * Math.PI + Math.random() * 2 * Math.PI;
     const duration = 3000 + Math.random() * 1000;
@@ -381,7 +575,6 @@ function showWheel() {
     function animate(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       currentAngle = startAngle + (targetAngle - startAngle) * eased;
       drawWheel(currentAngle);
@@ -391,17 +584,16 @@ function showWheel() {
       } else {
         spinning = false;
         spinBtn.disabled = false;
-        // pointer is at top (12 o'clock = -PI/2); find which sector is under it
         const negAngle = ((-currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const idx = Math.floor(negAngle / arc) % N;
-        wheelResult.textContent = '今天吃：' + FOODS[idx] + ' 🍽️';
+        const picked = FOODS[idx];
+        wheelResult.textContent = '今天吃：' + picked + ' 🍽️';
+        recordSelection(picked, 'wheel');
       }
     }
-
     requestAnimationFrame(animate);
   });
 
-  // close on clicking outside
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
       overlay.remove();
@@ -411,7 +603,284 @@ function showWheel() {
   });
 }
 
-// ---------- start ----------
+// ==================== 历史记录 (localStorage) ====================
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem('wnm_history') || '[]');
+  } catch(e) { return []; }
+}
+
+function saveHistory(arr) {
+  // keep last 50
+  const trimmed = arr.slice(-50);
+  localStorage.setItem('wnm_history', JSON.stringify(trimmed));
+}
+
+function recordSelection(food, method) {
+  const history = getHistory();
+  history.push({ food, method, time: Date.now() });
+  saveHistory(history);
+
+  // push to firebase if sharing
+  pushToFirebase(food);
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, '0');
+  return pad(d.getMonth()+1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+// ==================== 面板切换 ====================
+const panel = document.getElementById('panel');
+const panelTitle = document.getElementById('panelTitle');
+const panelContent = document.getElementById('panelContent');
+const panelClose = document.getElementById('panelClose');
+let panelMode = '';
+
+panelClose.addEventListener('click', () => { panel.classList.remove('show'); panelMode = ''; });
+
+function togglePanel(mode) {
+  if (panelMode === mode) {
+    panel.classList.remove('show');
+    panelMode = '';
+    return;
+  }
+  panelMode = mode;
+  panel.classList.add('show');
+
+  if (mode === 'history') {
+    panelTitle.textContent = '历史记录';
+    renderHistory();
+  } else if (mode === 'share') {
+    panelTitle.textContent = '分享链接';
+    renderShare();
+  }
+}
+
+// ==================== 历史记录渲染 ====================
+document.getElementById('btnHistory').addEventListener('click', () => togglePanel('history'));
+
+function renderHistory() {
+  const history = getHistory();
+  if (history.length === 0) {
+    panelContent.innerHTML = '<div class="history-empty">还没有选择记录</div>';
+    return;
+  }
+  // newest first
+  const items = history.slice().reverse();
+  let html = '<div class="history-list">';
+  items.forEach(h => {
+    const methodLabel = h.method === 'wheel' ? '🎡转盘' : '👆点击';
+    html += `
+      <div class="history-item">
+        <span class="food-name">${h.food}</span>
+        <span class="meta">${methodLabel} · ${formatTime(h.time)}</span>
+      </div>`;
+  });
+  html += '</div>';
+  html += '<button class="clear-btn" id="clearHistory">清空记录</button>';
+  panelContent.innerHTML = html;
+
+  document.getElementById('clearHistory').addEventListener('click', () => {
+    localStorage.removeItem('wnm_history');
+    renderHistory();
+  });
+}
+
+// ==================== 分享 (Firebase) ====================
+// ===== 替换为你的 Firebase 配置 =====
+const firebaseConfig = {
+  apiKey: "AIzaSyBWVb1QkVw1n5fyd0DqimjyAoscprn72-k",
+  authDomain: "my-food-b197e.firebaseapp.com",
+  databaseURL: "https://my-food-b197e-default-rtdb.firebaseio.com",
+  projectId: "my-food-b197e",
+  storageBucket: "my-food-b197e.firebasestorage.app",
+  messagingSenderId: "667031739105",
+  appId: "1:667031739105:web:f65ef198e0062f5ca875a0"
+};
+
+let db = null;
+let roomId = localStorage.getItem('wnm_roomId') || '';
+let firebaseReady = false;
+
+function initFirebase() {
+  if (typeof firebase === 'undefined') return false;
+  if (firebase.apps.length) {
+    db = firebase.database();
+    firebaseReady = true;
+    return true;
+  }
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    firebaseReady = true;
+    return true;
+  } catch(e) {
+    console.warn('Firebase 未配置或初始化失败，分享功能暂不可用');
+    return false;
+  }
+}
+
+function generateRoomId() {
+  return 'room_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+}
+
+// 在初始化时检查 URL 参数
+const urlParams = new URLSearchParams(window.location.search);
+const urlRoomId = urlParams.get('room');
+
+if (urlRoomId) {
+  // 访客模式：通过别人分享的链接进入
+  roomId = urlRoomId;
+  localStorage.setItem('wnm_visitor_room', roomId);
+
+  // 询问访客名字
+  if (!visitorName) {
+    setTimeout(() => {
+      document.querySelectorAll('.overlay').forEach(o => o.remove());
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay';
+      overlay.innerHTML = `
+        <div class="dialog">
+          <p>请输入你的名字</p>
+          <input class="name-input" id="nameInput" placeholder="你的名字（可选）" maxlength="10" autocomplete="off">
+          <div class="dialog-btns">
+            <button class="dialog-btn" id="btnSkip">跳过</button>
+            <button class="dialog-btn primary" id="btnNameOk">确定</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+
+      const done = (name) => {
+        visitorName = name || '匿名';
+        localStorage.setItem('wnm_name', visitorName);
+        overlay.remove();
+        resetTimer();
+      };
+
+      overlay.querySelector('#btnSkip').addEventListener('click', () => done('匿名'));
+      overlay.querySelector('#btnNameOk').addEventListener('click', () => {
+        const val = overlay.querySelector('#nameInput').value.trim();
+        done(val || '匿名');
+      });
+    }, 500);
+  }
+} else {
+  // 主人模式：生成或读取 roomId
+  if (!roomId) {
+    roomId = generateRoomId();
+    localStorage.setItem('wnm_roomId', roomId);
+  }
+}
+
+// 初始化 Firebase
+initFirebase();
+
+// 如果作为主人，创建房间
+if (firebaseReady && !urlRoomId && roomId) {
+  db.ref('rooms/' + roomId + '/createdAt').once('value', snapshot => {
+    if (!snapshot.exists()) {
+      db.ref('rooms/' + roomId + '/createdAt').set(Date.now());
+    }
+  });
+}
+
+function pushToFirebase(food) {
+  if (!firebaseReady || !roomId) return;
+  const name = visitorName || localStorage.getItem('wnm_name') || '主人';
+  db.ref('rooms/' + roomId + '/selections').push({
+    food: food,
+    name: name,
+    timestamp: Date.now()
+  });
+}
+
+// ==================== 分享面板 ====================
+document.getElementById('btnShare').addEventListener('click', () => togglePanel('share'));
+
+function renderShare() {
+  if (!firebaseReady) {
+    panelContent.innerHTML = `
+      <div style="text-align:center;color:#888;line-height:1.8;letter-spacing:1px;">
+        <p>分享功能需要配置 Firebase</p>
+        <p style="font-size:13px;color:#bbb;">请参考下方说明配置后启用</p>
+        <details style="margin-top:12px;text-align:left;font-size:13px;color:#666;">
+          <summary style="cursor:pointer;margin-bottom:8px;">配置步骤</summary>
+          <ol style="padding-left:16px;line-height:1.8;">
+            <li>前往 <a href="https://console.firebase.google.com/" target="_blank">Firebase 控制台</a> 创建项目</li>
+            <li>添加 Web 应用，获取配置信息</li>
+            <li>启用 Realtime Database</li>
+            <li>将配置填入代码中的 firebaseConfig</li>
+            <li>数据库规则设为公开读写：<br><code style="background:#f5f5f5;padding:2px 6px;border-radius:4px;">{ "rules": { ".read":true, ".write":true } }</code></li>
+          </ol>
+        </details>
+      </div>`;
+    return;
+  }
+
+  const shareUrl = window.location.origin + window.location.pathname + '?room=' + roomId;
+  let html = `
+    <div class="share-url-box">
+      <input class="share-url-input" id="shareUrlInput" value="${shareUrl}" readonly>
+      <button class="copy-btn" id="copyBtn">复制</button>
+    </div>
+    <div style="font-size:13px;color:#aaa;text-align:center;margin-bottom:16px;letter-spacing:1px;">
+      将链接发给朋友，他们选择后你可以在这里看到
+    </div>
+    <div style="font-weight:500;color:#2c2c2c;margin-bottom:8px;letter-spacing:2px;">他人选择</div>
+    <div id="sharedSelections"><div class="history-empty">等待中...</div></div>
+  `;
+  panelContent.innerHTML = html;
+
+  // copy button
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 2000);
+    });
+  });
+
+  // listen to firebase
+  listenSharedSelections();
+}
+
+function listenSharedSelections() {
+  if (!firebaseReady || !roomId) return;
+
+  const container = document.getElementById('sharedSelections');
+  if (!container) return;
+
+  db.ref('rooms/' + roomId + '/selections').on('value', snapshot => {
+    const data = snapshot.val();
+    if (!data) {
+      container.innerHTML = '<div class="history-empty">还没有人选择</div>';
+      return;
+    }
+    const entries = Object.values(data).sort((a, b) => b.timestamp - a.timestamp);
+    let html = '<div class="history-list">';
+    entries.forEach(e => {
+      html += `
+        <div class="shared-selection">
+          <span class="food-name">${e.food}</span>
+          <span class="visitor-name-badge">${e.name}</span>
+          <span class="meta">${formatTime(e.timestamp)}</span>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  });
+}
+
+// 如果是主人模式，后台持续监听
+if (firebaseReady && !urlRoomId && roomId) {
+  // 静默监听，用户打开面板时可以看到
+}
+
+// ==================== 启动 ====================
 resetTimer();
 </script>
 
