@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今天吃什么</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: #fafaf8;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    user-select: none;
+  }
+
+  .timer-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: #e0e0e0;
+    z-index: 100;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: #555;
+    transition: width 0.3s linear;
+  }
+  .timer-bar-fill.warning { background: #c0392b; }
+
+  h1 {
+    font-size: 64px;
+    font-weight: 300;
+    letter-spacing: 12px;
+    color: #2c2c2c;
+    margin-bottom: 48px;
+  }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 420px;
+    width: 100%;
+  }
+
+  .food-btn {
+    padding: 18px 0;
+    font-size: 20px;
+    font-family: inherit;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #444;
+    transition: all 0.15s;
+    letter-spacing: 2px;
+  }
+  .food-btn:hover {
+    border-color: #aaa;
+    color: #111;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .food-btn:active { transform: translateY(0); }
+
+  .result-area {
+    margin-top: 32px;
+    font-size: 18px;
+    color: #888;
+    min-height: 28px;
+    letter-spacing: 2px;
+  }
+
+  /* overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .dialog {
+    background: #fff;
+    border-radius: 12px;
+    padding: 36px 40px;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    max-width: 360px;
+    width: 90%;
+    animation: slideUp 0.25s;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .dialog p { font-size: 20px; color: #333; margin-bottom: 28px; letter-spacing: 2px; }
+
+  .dialog-btns { display: flex; gap: 16px; justify-content: center; }
+  .dialog-btn {
+    padding: 10px 36px;
+    font-size: 17px;
+    font-family: inherit;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .dialog-btn:hover { border-color: #aaa; color: #111; }
+  .dialog-btn.primary {
+    background: #2c2c2c;
+    color: #fff;
+    border-color: #2c2c2c;
+  }
+  .dialog-btn.primary:hover { background: #444; border-color: #444; }
+
+  /* wheel */
+  .wheel-container {
+    position: relative;
+    width: 340px;
+    height: 340px;
+    margin: 0 auto 24px;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid #2c2c2c;
+    z-index: 10;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+  }
+
+  .spin-btn {
+    display: block;
+    margin: 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #2c2c2c;
+    background: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    color: #2c2c2c;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .spin-btn:hover { background: #2c2c2c; color: #fff; }
+  .spin-btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+
+  .wheel-result {
+    margin-top: 16px;
+    font-size: 20px;
+    color: #2c2c2c;
+    letter-spacing: 4px;
+    min-height: 30px;
+  }
+</style>
+</head>
+<body>
+
+<div class="timer-bar"><div class="timer-bar-fill" id="timerFill"></div></div>
+
+<h1>今天吃什么</h1>
+
+<div class="food-grid" id="foodGrid">
+  <!-- filled by JS -->
+</div>
+<div class="result-area" id="resultArea"></div>
+
+<script>
+const FOODS = ['韩乡居', '饺子', '添饭', '粿条', '麻辣烫', '兰州拉面', '麦当劳', '其他'];
+const COLORS = ['#f4ece1','#e8e0d5','#dce3e2','#f0e5d8','#e5ded3','#ede8dc','#e2ddd4','#f2ebe0'];
+
+// ---------- food buttons ----------
+const grid = document.getElementById('foodGrid');
+const resultArea = document.getElementById('resultArea');
+
+FOODS.forEach((f, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'food-btn';
+  btn.textContent = f;
+  btn.addEventListener('click', () => {
+    showLetsGo(f);
+  });
+  grid.appendChild(btn);
+});
+
+function showLetsGo(food) {
+  timerActive = false;
+  if (timerId) clearInterval(timerId);
+  timerFill.style.width = '0%';
+  timerFill.classList.remove('warning');
+  resultArea.textContent = '';
+
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="dialog">
+      <p>Let's go</p>
+      <div class="dialog-btns">
+        <button class="dialog-btn primary" id="btnOk">OK</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#btnOk').addEventListener('click', () => {
+    overlay.remove();
+    resultArea.textContent = '今天吃：' + food + ' 🍽️';
+    resetTimer();
+  });
+}
+
+// ---------- 1-minute timer ----------
+const timerFill = document.getElementById('timerFill');
+const DURATION = 30;
+let timerStart = Date.now();
+let timerId = null;
+let timerActive = true;
+
+function resetTimer() {
+  timerStart = Date.now();
+  timerActive = true;
+  timerFill.classList.remove('warning');
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(tick, 300);
+  tick();
+}
+
+function tick() {
+  const elapsed = (Date.now() - timerStart) / 1000;
+  const pct = Math.min(elapsed / DURATION * 100, 100);
+  timerFill.style.width = pct + '%';
+  if (elapsed >= 20) timerFill.classList.add('warning');
+  if (elapsed >= DURATION) {
+    clearInterval(timerId);
+    timerActive = false;
+    showDialog();
+  }
+}
+
+function showDialog() {
+  // remove existing overlay
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="dialog">
+      <p>是否进行随机选择？</p>
+      <div class="dialog-btns">
+        <button class="dialog-btn" id="btnNo">否</button>
+        <button class="dialog-btn primary" id="btnYes">是</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#btnNo').addEventListener('click', () => {
+    overlay.remove();
+    resetTimer();
+  });
+
+  overlay.querySelector('#btnYes').addEventListener('click', () => {
+    overlay.remove();
+    showWheel();
+  });
+}
+
+// ---------- spinning wheel ----------
+function showWheel() {
+  timerActive = false;
+  if (timerId) clearInterval(timerId);
+  timerFill.style.width = '0%';
+  timerFill.classList.remove('warning');
+  resultArea.textContent = '';
+
+  document.querySelectorAll('.overlay').forEach(o => o.remove());
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="dialog" style="max-width:420px;">
+      <p style="margin-bottom:20px;">🎯 转起来！</p>
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="680" height="680"></canvas>
+      </div>
+      <button class="spin-btn" id="spinBtn">▶</button>
+      <div class="wheel-result" id="wheelResult"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const canvas = overlay.querySelector('#wheelCanvas');
+  const spinBtn = overlay.querySelector('#spinBtn');
+  const wheelResult = overlay.querySelector('#wheelResult');
+  const ctx = canvas.getContext('2d');
+
+  const N = FOODS.length;
+  const arc = (2 * Math.PI) / N;
+  let currentAngle = 0;
+  let spinning = false;
+
+  function drawWheel(rotation) {
+    const cx = 340, cy = 340, r = 320;
+    ctx.clearRect(0, 0, 680, 680);
+
+    for (let i = 0; i < N; i++) {
+      const start = rotation + i * arc - Math.PI / 2;
+      const end = start + arc;
+
+      // sector
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      ctx.closePath();
+      ctx.fillStyle = COLORS[i];
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // text
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + arc / 2);
+      ctx.fillStyle = '#555';
+      ctx.font = '24px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      const textR = r * 0.62;
+      ctx.fillText(FOODS[i], textR, 9);
+      ctx.restore();
+    }
+
+    // center circle
+    ctx.beginPath();
+    ctx.arc(cx, cy, 28, 0, 2 * Math.PI);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  drawWheel(currentAngle);
+
+  spinBtn.addEventListener('click', () => {
+    if (spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    wheelResult.textContent = '';
+
+    // random spin: 5-8 full rotations + random offset
+    const extraSpins = 5 + Math.random() * 3;
+    const targetAngle = currentAngle + extraSpins * 2 * Math.PI + Math.random() * 2 * Math.PI;
+    const duration = 3000 + Math.random() * 1000;
+    const startAngle = currentAngle;
+    const startTime = performance.now();
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      currentAngle = startAngle + (targetAngle - startAngle) * eased;
+      drawWheel(currentAngle);
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        spinning = false;
+        spinBtn.disabled = false;
+        // pointer is at top (12 o'clock = -PI/2); find which sector is under it
+        const negAngle = ((-currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const idx = Math.floor(negAngle / arc) % N;
+        wheelResult.textContent = '今天吃：' + FOODS[idx] + ' 🍽️';
+      }
+    }
+
+    requestAnimationFrame(animate);
+  });
+
+  // close on clicking outside
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.remove();
+      resultArea.textContent = '';
+      resetTimer();
+    }
+  });
+}
+
+// ---------- start ----------
+resetTimer();
+</script>
+
+</body>
+</html>
